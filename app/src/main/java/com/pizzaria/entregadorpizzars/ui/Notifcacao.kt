@@ -24,15 +24,13 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.SpanStyle
-import com.pizzaria.entregadorpizzars.R
 import androidx.compose.ui.text.buildAnnotatedString
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.withStyle
 import androidx.compose.ui.tooling.preview.Preview
-import androidx.compose.ui.tooling.preview.PreviewParameter
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import com.pizzaria.entregadorpizzars.model.Notificacao
+import com.pizzaria.entregadorpizzars.R
 import com.pizzaria.entregadorpizzars.model.Pedido
 
 private val FundoCinza = Color(0xFFE5E5E5)
@@ -40,7 +38,6 @@ private val VermelhoTitulo = Color(0xFFA51E1E)
 
 @Composable
 fun TelaNotificacoes(
-    notificacoesEnum: List<Notificacao> = Notificacao.entries,
     pedidos: List<Pedido> = emptyList(),
     onVoltar: () -> Unit = {}
 ) {
@@ -76,25 +73,11 @@ fun TelaNotificacoes(
             contentPadding = PaddingValues(16.dp),
             verticalArrangement = Arrangement.spacedBy(12.dp)
         ) {
-            // Se você passar uma lista de Pedido, renderiza os cards completos
-            items(pedidos, key = { it.IdPedido }) { pedido ->
+            items(
+                items = pedidos,
+                key = { pedido -> pedido.IdPedido }
+            ) { pedido ->
                 CardPedidoNotificacao(pedido = pedido)
-            }
-
-            // Se quiser mostrar os itens vindos do enum Notificacao também
-            items(notificacoesEnum) { itemEnum ->
-                Card(
-                    modifier = Modifier.fillMaxWidth(),
-                    shape = RoundedCornerShape(16.dp),
-                    colors = CardDefaults.cardColors(containerColor = Color.White)
-                ) {
-                    Column(modifier = Modifier.padding(16.dp)) {
-                        CampoNegrito("Id do pedido: ", itemEnum.IdPedido.toString())
-                        CampoNegrito("cliente: ", itemEnum.Nomecliente)
-                        Spacer(modifier = Modifier.height(4.dp))
-                        CampoNegrito("observação: ", itemEnum.Observacao)
-                    }
-                }
             }
         }
     }

@@ -70,7 +70,7 @@ import kotlinx.coroutines.launch
 import java.util.Calendar
 
 private val FundoTela = Color(0xFFECECEC)
-private val VermelhoHeader = Color(0xFF7A0C0C)
+private val VermelhoHeader = Color(0xFFB71414)
 private val AzulBotaoStatus = Color(0xFF0A5C75)
 private val BadgeAmarelo = Color(0xFFFFB703)
 private val BadgeAzul = Color(0xFF1D4ED8)
@@ -284,9 +284,9 @@ fun TelaPrincipal(
             Box(
                 modifier = Modifier
                     .fillMaxWidth()
-                    .clip(RoundedCornerShape(bottomStart = 28.dp, bottomEnd = 28.dp))
-                    .background(VermelhoHeader)
-                    .padding(horizontal = 16.dp, vertical = 20.dp)
+                    .clip(RoundedCornerShape(bottomStart = 28.dp, bottomEnd = 40.dp))
+                    .background(Color(0xFF9D0909))
+                    .padding(horizontal = 16.dp, vertical = 40.dp)
             ) {
                 IconButton(
                     onClick = { scope.launch { drawerState.open() } },
@@ -295,7 +295,7 @@ fun TelaPrincipal(
                     Icon(
                         imageVector = Icons.Default.Person,
                         contentDescription = "Abrir menu",
-                        tint = Color.White,
+                        tint = Color(0xFFFFFFFF),
                         modifier = Modifier.size(24.dp)
                     )
                 }
@@ -308,7 +308,7 @@ fun TelaPrincipal(
                         modifier = Modifier
                             .size(38.dp)
                             .clip(CircleShape)
-                            .background(Color(0xFF4A0606)),
+                            .background(Color(0xFF8A0606)),
                         contentAlignment = Alignment.Center
                     ) {
                         Icon(
@@ -323,7 +323,7 @@ fun TelaPrincipal(
                 Column(
                     modifier = Modifier
                         .fillMaxWidth()
-                        .padding(start = 8.dp, top = 24.dp, bottom = 10.dp)
+                        .padding(start = 8.dp, top = 63.dp, bottom = 2.dp)
                 ) {
                     Text(
                         text = "${saudacaoPorHorario()},",
@@ -369,7 +369,8 @@ fun TelaPrincipal(
                         text = "atualizar\nstatus",
                         color = Color.White,
                         fontSize = 12.sp,
-                        lineHeight = 14.sp,
+                        fontWeight = FontWeight.SemiBold,
+                        lineHeight = 12.sp,
                         textAlign = TextAlign.Center
                     )
                 }
@@ -414,7 +415,7 @@ fun TelaPrincipal(
             Card(
                 modifier = Modifier
                     .fillMaxWidth()
-                    .padding(start = 24.dp, end = 24.dp, top = 16.dp, bottom = 79.dp),
+                    .padding(start = 24.dp, end = 24.dp, top = 16.dp, bottom = 250.dp),
                 shape = RoundedCornerShape(18.dp),
                 colors = CardDefaults.cardColors(containerColor = Color(0xFFF5F5F5)),
                 elevation = CardDefaults.cardElevation(defaultElevation = 3.dp)
@@ -467,7 +468,7 @@ fun TelaPrincipal(
                                 text = situacao.statusPedido.exibicao,
                                 fontSize = 11.sp,
                                 fontWeight = FontWeight.SemiBold,
-                                color = Color(0xFF222222)
+                                color = Color(0xFFFFFFFF)
                             )
                         }
                         Box(

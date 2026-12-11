@@ -36,6 +36,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextDecoration
+import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.pizzaria.entregadorpizzars.model.Disponivel
@@ -117,7 +118,7 @@ fun TelaCadastroPrototipo(
             text = "seja bem-vindo",
             fontSize = 18.sp,
             fontWeight = FontWeight.SemiBold,
-            color = Color(0xFF444444)
+            color = Color(0xFF6C0101)
         )
 
         Spacer(modifier = Modifier.height(8.dp))
@@ -130,7 +131,7 @@ fun TelaCadastroPrototipo(
             },
             modifier = Modifier.fillMaxWidth(),
             singleLine = true,
-            shape = RoundedCornerShape(10.dp),
+            shape = RoundedCornerShape(30.dp),
             placeholder = { Text("Nome", color = Color.Gray) },
             colors = OutlinedTextFieldDefaults.colors(
                 focusedContainerColor = CinzaCampoCadastro,
@@ -148,7 +149,7 @@ fun TelaCadastroPrototipo(
             },
             modifier = Modifier.fillMaxWidth(),
             singleLine = true,
-            shape = RoundedCornerShape(10.dp),
+            shape = RoundedCornerShape(30.dp),
             placeholder = { Text("Telefone", color = Color.Gray) },
             colors = OutlinedTextFieldDefaults.colors(
                 focusedContainerColor = CinzaCampoCadastro,
@@ -166,7 +167,7 @@ fun TelaCadastroPrototipo(
             },
             modifier = Modifier.fillMaxWidth(),
             singleLine = true,
-            shape = RoundedCornerShape(10.dp),
+            shape = RoundedCornerShape(30.dp),
             placeholder = { Text("Observação", color = Color.Gray) },
             colors = OutlinedTextFieldDefaults.colors(
                 focusedContainerColor = CinzaCampoCadastro,
@@ -186,9 +187,9 @@ fun TelaCadastroPrototipo(
                     .fillMaxWidth()
                     .clickable { menuVeiculoAberto = true },
                 singleLine = true,
-                shape = RoundedCornerShape(10.dp),
+                shape = RoundedCornerShape(30.dp),
                 placeholder = { Text("Selecione o veículo", color = Color.Gray) },
-                trailingIcon = { Text("▾", color = VermelhoCadastroBtn, fontSize = 18.sp) },
+                trailingIcon = { Text("▾", color = VermelhoCadastroBtn, fontSize = 30.sp) },
                 colors = OutlinedTextFieldDefaults.colors(
                     disabledContainerColor = CinzaCampoCadastro,
                     disabledTextColor = Color(0xFF222222),
@@ -222,9 +223,9 @@ fun TelaCadastroPrototipo(
                     .fillMaxWidth()
                     .clickable { menuDispAberto = true },
                 singleLine = true,
-                shape = RoundedCornerShape(10.dp),
+                shape = RoundedCornerShape(30.dp),
                 placeholder = { Text("Você está disponível?", color = Color.Gray) },
-                trailingIcon = { Text("▾", color = VermelhoCadastroBtn, fontSize = 18.sp) },
+                trailingIcon = { Text("▾", color = VermelhoCadastroBtn, fontSize = 30.sp) },
                 colors = OutlinedTextFieldDefaults.colors(
                     disabledContainerColor = CinzaCampoCadastro,
                     disabledTextColor = Color(0xFF222222),
@@ -280,9 +281,10 @@ fun TelaCadastroPrototipo(
             colors = ButtonDefaults.buttonColors(containerColor = VermelhoCadastroBtn)
         ) {
             Text(
-                text = "CADASTRAR",
+                text = "cadastrar",
                 color = Color.White,
-                fontWeight = FontWeight.Bold,
+                fontSize = 16.sp,
+                fontWeight = FontWeight.SemiBold,
                 letterSpacing = 1.sp
             )
         }
@@ -297,4 +299,13 @@ fun TelaCadastroPrototipo(
                 .clickable { onVoltarLogin() }
         )
     }
+}
+
+@Preview(showBackground = true)
+@Composable
+fun TelaCadastroPrototipoPreview() {
+    TelaCadastroPrototipo(
+        onVoltarLogin = {},
+        onCadastrar = { _, _, _, _, _ -> }
+    )
 }

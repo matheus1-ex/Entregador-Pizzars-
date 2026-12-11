@@ -5,6 +5,7 @@ import android.os.Bundle
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
+import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -31,14 +32,18 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextDecoration
+import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import com.pizzaria.entregadorpizzars.ui.RecorteCurvoBase
 
-private val FundoClaroLogin = Color(0xFFF6F6F6)
-private val VermelhoAcesso = Color(0xFFC81010)
+private val FundoClaroLogin = Color(0xFFE5E4E4)
+private val VermelhoAcesso = Color(0xFFBD0707)
 private val CinzaCampo = Color(0xFFEDEDED)
 
 class LoginActivity : ComponentActivity() {
@@ -102,32 +107,31 @@ fun TelaLoginPrototipo(
         Box(
             modifier = Modifier
                 .fillMaxWidth()
-                .height(230.dp)
-                .clip(RoundedCornerShape(bottomStart = 28.dp, bottomEnd = 28.dp))
+                .height(380.dp)
+                .clip(RecorteCurvoBase)
                 .background(Color(0xFF2B2B2B)),
             contentAlignment = Alignment.BottomStart
         ) {
-            Text(
-                text = "Painel do\nEntregador.",
-                color = Color.White,
-                fontSize = 32.sp,
-                fontWeight = FontWeight.Bold,
-                lineHeight = 36.sp,
-                modifier = Modifier.padding(horizontal = 24.dp, vertical = 24.dp)
+            Image(
+                painter = painterResource(id = R.drawable.entregador_editado),
+                contentDescription = "Foto do entregador",
+                contentScale = ContentScale.Crop,
+                alignment = Alignment.TopCenter, // mantém o rosto e o boné enquadrados no topo
+                modifier = Modifier.fillMaxSize()
             )
         }
 
         Column(
             modifier = Modifier
                 .fillMaxSize()
-                .padding(horizontal = 24.dp, vertical = 28.dp),
+                .padding(horizontal = 24.dp, vertical = 34.dp),
             verticalArrangement = Arrangement.spacedBy(12.dp)
         ) {
             Text(
                 text = "Digite seu código de acesso:",
                 fontSize = 13.sp,
                 fontWeight = FontWeight.Medium,
-                color = Color(0xFF333333)
+                color = Color(0xFF770505)
             )
 
             OutlinedTextField(
@@ -138,8 +142,8 @@ fun TelaLoginPrototipo(
                 },
                 modifier = Modifier.fillMaxWidth(),
                 singleLine = true,
-                shape = RoundedCornerShape(10.dp),
-                placeholder = { Text("109480", color = Color.Gray) },
+                shape = RoundedCornerShape(30.dp),
+                placeholder = { Text("XXXXXX", color = Color.Gray) },
                 colors = OutlinedTextFieldDefaults.colors(
                     focusedContainerColor = CinzaCampo,
                     unfocusedContainerColor = CinzaCampo,
@@ -174,8 +178,9 @@ fun TelaLoginPrototipo(
                 colors = ButtonDefaults.buttonColors(containerColor = VermelhoAcesso)
             ) {
                 Text(
-                    text = "ACESSAR",
+                    text = "avançar",
                     color = Color.White,
+                    fontSize = 16.sp,
                     fontWeight = FontWeight.Bold,
                     letterSpacing = 1.sp
                 )
@@ -184,7 +189,7 @@ fun TelaLoginPrototipo(
             Row(
                 modifier = Modifier
                     .fillMaxWidth()
-                    .padding(top = 6.dp),
+                    .padding(top = 5.dp),
                 horizontalArrangement = Arrangement.Center
             ) {
                 Text(
@@ -203,4 +208,13 @@ fun TelaLoginPrototipo(
             }
         }
     }
+}
+
+@Preview(showBackground = true)
+@Composable
+fun TelaLoginPrototipoPreview() {
+    TelaLoginPrototipo(
+        onAcessar = { true },
+        onAbrirCadastro = {}
+    )
 }

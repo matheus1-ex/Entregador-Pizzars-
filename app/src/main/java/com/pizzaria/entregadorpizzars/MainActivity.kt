@@ -1,5 +1,6 @@
 package com.pizzaria.entregadorpizzars
 
+import android.content.Intent
 import android.os.Bundle
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
@@ -49,6 +50,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.SpanStyle
 import androidx.compose.ui.text.buildAnnotatedString
@@ -58,22 +60,22 @@ import androidx.compose.ui.text.withStyle
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import com.pizzaria.entregadorpizzars.model.Disponivel
 import com.pizzaria.entregadorpizzars.model.Pedido
 import com.pizzaria.entregadorpizzars.model.StatusPedido
 import com.pizzaria.entregadorpizzars.ui.TelaAtualizacao
 import com.pizzaria.entregadorpizzars.ui.TelaNotificacoes
-import com.pizzaria.entregadorpizzars.ui.theme.background
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 import java.util.Calendar
 
 private val FundoTela = Color(0xFFECECEC)
-private val VermelhoHeader = Color(0xFF910808)
+private val VermelhoHeader = Color(0xFF7A0C0C)
 private val AzulBotaoStatus = Color(0xFF0A5C75)
 private val BadgeAmarelo = Color(0xFFFFB703)
 private val BadgeAzul = Color(0xFF1D4ED8)
 
-private enum class RotaApp {
+private enum class RotaPrincipal {
     PRINCIPAL,
     NOTIFICACOES,
     ATUALIZACAO
@@ -91,23 +93,39 @@ data class SituacaoEntregador(
     val idPedido: String = "0",
     val aviso: String = "nulo",
     val statusPedido: StatusPedido = StatusPedido.NENHUMA_ENTREGA,
-    val textoDisponibilidade: String = "disponível"
+    val textoDisponibilidade: String = Disponivel.DISPONIVEL.name.lowercase()
 )
 
 class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         enableEdgeToEdge()
+
+        val nomeRecebido = intent.getStringExtra("EXTRA_NOME_ENTREGADOR") ?: "João"
+        val idRecebido = intent.getStringExtra("EXTRA_ID_ENTREGADOR") ?: "109480"
+        val telefoneRecebido = intent.getStringExtra("EXTRA_TELEFONE_ENTREGADOR").orEmpty()
+        val obsRecebida = intent.getStringExtra("EXTRA_OBS_ENTREGADOR").orEmpty()
+        val veiculoRecebido = intent.getStringExtra("EXTRA_VEICULO_ENTREGADOR")
+        val disponibilidadeRecebida = intent.getStringExtra("EXTRA_DISPONIBILIDADE_ENTREGADOR")
+            ?: Disponivel.DISPONIVEL.name.lowercase()
+
+        val avisoInicial = when {
+            obsRecebida.isNotBlank() -> obsRecebida
+            veiculoRecebido != null -> "Ativo ($veiculoRecebido)"
+            else -> "nulo"
+        }
+
         setContent {
-            var rotaAtual by remember { mutableStateOf(RotaApp.PRINCIPAL) }
+            val context = LocalContext.current
+            var rotaAtual by remember { mutableStateOf(RotaPrincipal.PRINCIPAL) }
 
             var situacao by remember {
                 mutableStateOf(
                     SituacaoEntregador(
                         idPedido = "0",
-                        aviso = "nulo",
+                        aviso = avisoInicial,
                         statusPedido = StatusPedido.NENHUMA_ENTREGA,
-                        textoDisponibilidade = "disponível"
+                        textoDisponibilidade = disponibilidadeRecebida
                     )
                 )
             }
@@ -115,42 +133,51 @@ class MainActivity : ComponentActivity() {
             var pedidosNotificados by remember { mutableStateOf(emptyList<Pedido>()) }
 
             when (rotaAtual) {
-                RotaApp.PRINCIPAL -> {
+                RotaPrincipal.PRINCIPAL -> {
                     TelaPrincipal(
-                        nomeEntregador = "João",
-                        idEntregador = "109480",
+                        nomeEntregador = nomeRecebido,
+                        idEntregador = idRecebido,
                         situacao = situacao,
                         pedidosNotificados = pedidosNotificados,
                         onAbrirAtualizacao = {
-                            rotaAtual = RotaApp.ATUALIZACAO
+                            rotaAtual = RotaPrincipal.ATUALIZACAO
                         },
                         onAbrirNotificacoes = {
-                            rotaAtual = RotaApp.NOTIFICACOES
+                            rotaAtual = RotaPrincipal.NOTIFICACOES
                         },
                         onSair = {
-                            // espaço reservado para quando adicionar login/logout
+                            val intentLogin = Intent(context, LoginActivity::class.java).apply {
+                                putExtra("EXTRA_ID_ENTREGADOR", idRecebido)
+                                putExtra("EXTRA_NOME_ENTREGADOR", nomeRecebido)
+                                putExtra("EXTRA_TELEFONE_ENTREGADOR", telefoneRecebido)
+                                putExtra("EXTRA_OBS_ENTREGADOR", obsRecebida)
+                                if (veiculoRecebido != null) putExtra("EXTRA_VEICULO_ENTREGADOR", veiculoRecebido)
+                                putExtra("EXTRA_DISPONIBILIDADE_ENTREGADOR", disponibilidadeRecebida)
+                            }
+                            context.startActivity(intentLogin)
+                            finish()
                         }
                     )
                 }
 
-                RotaApp.NOTIFICACOES -> {
+                RotaPrincipal.NOTIFICACOES -> {
                     TelaNotificacoes(
                         pedidos = pedidosNotificados,
                         onVoltar = {
-                            rotaAtual = RotaApp.PRINCIPAL
+                            rotaAtual = RotaPrincipal.PRINCIPAL
                         }
                     )
                 }
 
-                RotaApp.ATUALIZACAO -> {
+                RotaPrincipal.ATUALIZACAO -> {
                     TelaAtualizacao(
                         situacaoAtual = situacao,
                         onVoltar = {
-                            rotaAtual = RotaApp.PRINCIPAL
+                            rotaAtual = RotaPrincipal.PRINCIPAL
                         },
                         onAtualizar = { novaSituacao ->
                             situacao = novaSituacao
-                            rotaAtual = RotaApp.PRINCIPAL
+                            rotaAtual = RotaPrincipal.PRINCIPAL
                         }
                     )
                 }
@@ -242,7 +269,7 @@ fun TelaPrincipal(
                             imageVector = Icons.AutoMirrored.Filled.ExitToApp,
                             contentDescription = "Sair",
                             tint = VermelhoHeader,
-                            modifier = Modifier.align(Alignment.Center)
+                            modifier = Modifier.align(Alignment.CenterStart)
                         )
                     }
                 }
@@ -254,7 +281,6 @@ fun TelaPrincipal(
                 .fillMaxSize()
                 .background(FundoTela)
         ) {
-            // Cabeçalho vermelho com ícone Person à esquerda, sino à direita e saudação mais alta
             Box(
                 modifier = Modifier
                     .fillMaxWidth()
@@ -266,21 +292,12 @@ fun TelaPrincipal(
                     onClick = { scope.launch { drawerState.open() } },
                     modifier = Modifier.align(Alignment.TopStart)
                 ) {
-                    //Fundo do icone de perfil
-                    Box(
-                        modifier = Modifier
-                            .size(38.dp)
-                            .clip(CircleShape)
-                            .background(Color(0xFFFFEFEF)), // bola escura (vinho escuro; ou Color(0x33000000) p/ preto translúcido)
-                        contentAlignment = Alignment.Center
-                    ) {
-                        Icon(
-                            imageVector = Icons.Default.Person,
-                            contentDescription = "Abrir menu",
-                            tint = Color(0xFF8A0606),
-                            modifier = Modifier.size(24.dp)
-                        )
-                    }
+                    Icon(
+                        imageVector = Icons.Default.Person,
+                        contentDescription = "Abrir menu",
+                        tint = Color.White,
+                        modifier = Modifier.size(24.dp)
+                    )
                 }
 
                 IconButton(
@@ -291,14 +308,14 @@ fun TelaPrincipal(
                         modifier = Modifier
                             .size(38.dp)
                             .clip(CircleShape)
-                            .background(Color(0xFF7E0101)), // bola escura (vinho escuro; ou Color(0x33000000) p/ preto translúcido)
+                            .background(Color(0xFF4A0606)),
                         contentAlignment = Alignment.Center
                     ) {
                         Icon(
                             painter = painterResource(id = R.drawable.sino),
                             contentDescription = "Notificações",
                             tint = Color.White,
-                            modifier = Modifier.size(24.dp)
+                            modifier = Modifier.size(20.dp)
                         )
                     }
                 }
@@ -306,13 +323,13 @@ fun TelaPrincipal(
                 Column(
                     modifier = Modifier
                         .fillMaxWidth()
-                        .padding(start = 8.dp, top = 70.dp, bottom = 10.dp)
+                        .padding(start = 8.dp, top = 24.dp, bottom = 10.dp)
                 ) {
                     Text(
                         text = "${saudacaoPorHorario()},",
                         color = Color.White,
                         fontSize = 30.sp,
-                        fontWeight = FontWeight.Black,
+                        fontWeight = FontWeight.Bold,
                         lineHeight = 34.sp
                     )
                     Text(
@@ -327,12 +344,11 @@ fun TelaPrincipal(
 
             Spacer(modifier = Modifier.height(24.dp))
 
-            // Botão azul "atualizar status"
             Box(
                 modifier = Modifier
                     .padding(start = 24.dp)
                     .size(width = 100.dp, height = 88.dp)
-                    .clip(RoundedCornerShape(19.dp))
+                    .clip(RoundedCornerShape(12.dp))
                     .background(AzulBotaoStatus)
                     .clickable(onClick = onAbrirAtualizacao)
                     .padding(8.dp),
@@ -353,7 +369,6 @@ fun TelaPrincipal(
                         text = "atualizar\nstatus",
                         color = Color.White,
                         fontSize = 12.sp,
-                        fontWeight = FontWeight.SemiBold,
                         lineHeight = 14.sp,
                         textAlign = TextAlign.Center
                     )
@@ -362,7 +377,6 @@ fun TelaPrincipal(
 
             Spacer(modifier = Modifier.height(12.dp))
 
-            // Aviso lateral animado alinhado mais perto do meio
             Row(
                 modifier = Modifier
                     .fillMaxWidth()
@@ -397,11 +411,10 @@ fun TelaPrincipal(
 
             Spacer(modifier = Modifier.weight(1f))
 
-            // Card "Seu status:" na parte inferior
             Card(
                 modifier = Modifier
                     .fillMaxWidth()
-                    .padding(start = 24.dp, end = 24.dp, top = 16.dp, bottom = 250.dp),
+                    .padding(start = 24.dp, end = 24.dp, top = 16.dp, bottom = 79.dp),
                 shape = RoundedCornerShape(18.dp),
                 colors = CardDefaults.cardColors(containerColor = Color(0xFFF5F5F5)),
                 elevation = CardDefaults.cardElevation(defaultElevation = 3.dp)
@@ -454,7 +467,7 @@ fun TelaPrincipal(
                                 text = situacao.statusPedido.exibicao,
                                 fontSize = 11.sp,
                                 fontWeight = FontWeight.SemiBold,
-                                color = Color(0xFFFFFFFFF)
+                                color = Color(0xFF222222)
                             )
                         }
                         Box(
